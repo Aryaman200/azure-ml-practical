@@ -8,5 +8,5 @@ df = pd.read_csv("data/iris.csv")
 pred = model.predict(df.drop(columns="species"))
 accuracy = accuracy_score(df["species"], pred)
 assert set(pred) <= {"setosa", "versicolor", "virginica"}, "unknown label"
-assert accuracy >= 0.90, f"accuracy too low: {accuracy:.3f}"
+assert accuracy >= 0.95, f"accuracy too low: {accuracy:.3f}"
 print(f"model test passed, accuracy on full data = {accuracy:.4f}")
