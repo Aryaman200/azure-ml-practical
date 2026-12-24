@@ -1,0 +1,39 @@
+name: train-on-azureml
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "data/**", "aml/train-job.yml", "aml/conda.yml"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # needed to request the OIDC token
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      RG: ${{ vars.RESOURCE_GROUP }}
+      WS: ${{ vars.WORKSPACE }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Install the Azure ML CLI
+        run: az extension add --name ml --yes
+      - name: Submit the training job and wait
+        run: |
+          JOB=$(az ml job create -f aml/train-job.yml -g "$RG" -w "$WS" --query name -o tsv)
+          az ml job stream -n "$JOB" -g "$RG" -w "$WS"
+          STATUS=$(az ml job show -n "$JOB" -g "$RG" -w "$WS" --query status -o tsv)
+          test "$STATUS" = "Completed"
+          echo "JOB=$JOB" >> "$GITHUB_ENV"
+      - name: Register the model
+        run: |
+          az ml model create --name iris-classifier --type mlflow_model \
+            --path "azureml://jobs/$JOB/outputs/model_output" -g "$RG" -w "$WS"
