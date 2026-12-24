@@ -1,0 +1,16 @@
+$schema: https://azuremlschemas.azureedge.net/latest/modelBatchDeployment.schema.json
+name: iris-batch-dpl
+endpoint_name: iris-batch-364
+type: model
+model: azureml:iris-classifier:1
+compute: azureml:cpu-cluster
+resources:
+  instance_count: 1
+settings:
+  mini_batch_size: 10
+  max_concurrency_per_instance: 2
+  output_action: append_row
+  output_file_name: predictions.csv
+  retry_settings:
+    max_retries: 3
+    timeout: 300

@@ -1,0 +1,7 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineDeployment.schema.json
+name: blue
+endpoint_name: iris-ep-364
+model: azureml:iris-classifier:1
+instance_type: Standard_DS2_v2
+instance_count: 1
+app_insights_enabled: true

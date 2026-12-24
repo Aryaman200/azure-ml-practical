@@ -1,0 +1,20 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+experiment_name: iris-training
+display_name: iris-random-forest
+code: ../src
+command: >-
+  python train.py --data ${{inputs.training_data}}
+  --n-estimators ${{inputs.n_estimators}}
+  --model-output ${{outputs.model_output}}
+inputs:
+  training_data:
+    type: uri_file
+    path: ../data/iris.csv
+  n_estimators: 100
+outputs:
+  model_output:
+    type: mlflow_model
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+  conda_file: conda.yml
+compute: azureml:cpu-cluster
