@@ -1,0 +1,6 @@
+model/
+model-v*/
+__pycache__/
+*.pyc
+mlruns/
+.env
